@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import { createComment, changeTaskStatus } from '@/features/tasks/actions'
 import { CommentForm } from '@/features/tasks/components/CommentForm'
 import { CommentList } from '@/features/tasks/components/CommentList'
+import { TaskStatusBadge } from '@/features/tasks/components/TaskStatusBadge'
 import { TaskStatusForm } from '@/features/tasks/components/TaskStatusForm'
 import { getCurrentUser } from '@/features/users/queries'
 import { canChangeTaskStatus } from '@/features/tasks/permissions'
@@ -24,9 +25,7 @@ export default async function TaskDetailPage({
       <section className="space-y-3 rounded-md border p-5">
         <div className="flex items-center justify-between gap-4">
           <h1 className="text-xl font-bold">{task.title}</h1>
-          <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700">
-            {task.status}
-          </span>
+          <TaskStatusBadge status={task.status} />
         </div>
         {task.description ? <p className="whitespace-pre-wrap text-sm text-gray-700">{task.description}</p> : null}
         <dl className="grid gap-2 text-sm text-gray-600">

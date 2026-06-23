@@ -11,7 +11,7 @@ import {
   updateTaskSchema,
   changeTaskStatusSchema,
 } from './validation'
-import { canChangeTaskStatus } from './permissions'
+import { canEditTask, canChangeTaskStatus } from './permissions'
 
 export async function createComment(
   taskId: string,
@@ -89,7 +89,7 @@ export async function updateTask(
 
   const task = await prisma.task.findUnique({ where: { id: taskId } })
   if (!task) return { error: '작업을 찾을 수 없습니다.' }
-  if (task.authorId !== user.id) return { error: '등록자만 작업을 수정할 수 있습니다.' }
+  if (!canEditTask(task, user.id)) return { error: '등록자만 작업을 수정할 수 있습니다.' }
 
   await prisma.task.update({
     where: { id: taskId },

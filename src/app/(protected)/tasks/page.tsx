@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Button } from '@/components/ui/Button'
 import { TaskSearchForm } from '@/features/tasks/components/TaskSearchForm'
+import { TaskStatusBadge } from '@/features/tasks/components/TaskStatusBadge'
 import { listTasks } from '@/features/tasks/queries'
 import { taskSearchSchema } from '@/features/tasks/validation'
 
@@ -38,9 +39,7 @@ export default async function TasksPage({
                   {task.assignee ? ` · 담당자: ${task.assignee.name ?? task.assignee.email}` : ''}
                 </div>
               </div>
-              <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700">
-                {task.status}
-              </span>
+              <TaskStatusBadge status={task.status} />
             </div>
           </li>
         ))}
