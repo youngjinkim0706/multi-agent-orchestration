@@ -41,14 +41,18 @@ export async function getTaskById(id: string) {
       status: true,
       createdAt: true,
       updatedAt: true,
+      authorId: true,
+      assigneeId: true,
       author: {
         select: {
+          id: true,
           name: true,
           email: true,
         },
       },
       assignee: {
         select: {
+          id: true,
           name: true,
           email: true,
         },
