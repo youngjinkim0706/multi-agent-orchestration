@@ -13,6 +13,17 @@ import {
 } from './validation'
 import { canEditTask, canChangeTaskStatus } from './permissions'
 
+async function validateAssigneeId(assigneeId: string | null | undefined) {
+  if (!assigneeId) return null
+
+  const assignee = await prisma.user.findUnique({
+    where: { id: assigneeId },
+    select: { id: true },
+  })
+
+  return assignee ? assignee.id : null
+}
+
 export async function createComment(
   taskId: string,
   _prev: FormState,
@@ -59,12 +70,17 @@ export async function createTask(_prev: FormState, formData: FormData): Promise<
   })
   if (!parsed.success) return { fieldErrors: parsed.error.flatten().fieldErrors }
 
+  const assigneeId = await validateAssigneeId(parsed.data.assigneeId)
+  if (parsed.data.assigneeId && !assigneeId) {
+    return { fieldErrors: { assigneeId: ['존재하는 사용자만 담당자로 지정할 수 있습니다.'] } }
+  }
+
   const task = await prisma.task.create({
     data: {
       title: parsed.data.title,
       description: parsed.data.description ?? null,
       authorId: user.id,
-      assigneeId: parsed.data.assigneeId ?? null,
+      assigneeId,
     },
   })
 
@@ -87,6 +103,11 @@ export async function updateTask(
   })
   if (!parsed.success) return { fieldErrors: parsed.error.flatten().fieldErrors }
 
+  const assigneeId = await validateAssigneeId(parsed.data.assigneeId)
+  if (parsed.data.assigneeId && !assigneeId) {
+    return { fieldErrors: { assigneeId: ['존재하는 사용자만 담당자로 지정할 수 있습니다.'] } }
+  }
+
   const task = await prisma.task.findUnique({ where: { id: taskId } })
   if (!task) return { error: '작업을 찾을 수 없습니다.' }
   if (!canEditTask(task, user.id)) return { error: '등록자만 작업을 수정할 수 있습니다.' }
@@ -96,7 +117,7 @@ export async function updateTask(
     data: {
       title: parsed.data.title,
       description: parsed.data.description ?? null,
-      assigneeId: parsed.data.assigneeId ?? null,
+      assigneeId,
     },
   })
 

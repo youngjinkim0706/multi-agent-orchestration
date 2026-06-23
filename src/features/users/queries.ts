@@ -12,3 +12,10 @@ export const getCurrentUser = cache(async () => {
     select: { id: true, email: true, name: true, createdAt: true },
   })
 })
+
+export const listUsers = cache(async () => {
+  return prisma.user.findMany({
+    orderBy: [{ name: 'asc' }, { email: 'asc' }],
+    select: { id: true, email: true, name: true },
+  })
+})
