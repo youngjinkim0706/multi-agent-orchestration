@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { getCurrentUser } from '@/features/users/queries'
 
 export default async function DashboardPage() {
@@ -13,6 +14,11 @@ export default async function DashboardPage() {
         <li>이메일: {user.email}</li>
         <li>가입일: {user.createdAt.toLocaleDateString('ko-KR')}</li>
       </ul>
+      <p className="text-sm">
+        <Link href="/tasks" className="font-medium text-blue-600 hover:underline">
+          작업 보러 가기
+        </Link>
+      </p>
     </main>
   )
 }

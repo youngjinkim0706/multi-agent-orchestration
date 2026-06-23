@@ -7,12 +7,54 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// 보일러플레이트의 유일한 모델. 세션은 쿠키(JWT)로 처리하므로 Session 테이블이 없다.
+enum TaskStatus {
+  PENDING
+  IN_PROGRESS
+  DONE
+}
+
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  passwordHash String          // 비밀번호 원문은 저장하지 않는다(해시만)
-  name         String?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id            String    @id @default(cuid())
+  email         String    @unique
+  passwordHash  String
+  name          String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  tasksAuthored Task[]    @relation("TasksAuthored")
+  tasksAssigned Task[]    @relation("TasksAssigned")
+  comments      Comment[]
+}
+
+model Task {
+  id          String     @id @default(cuid())
+  title       String
+  description String?
+  status      TaskStatus @default(PENDING)
+  authorId    String
+  assigneeId  String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  author   User     @relation("TasksAuthored", fields: [authorId], references: [id], onDelete: Cascade)
+  assignee User?    @relation("TasksAssigned", fields: [assigneeId], references: [id], onDelete: SetNull)
+  comments Comment[]
+
+  @@index([status, updatedAt])
+  @@index([authorId])
+  @@index([assigneeId])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  content   String
+  taskId    String
+  authorId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  task   Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([taskId, createdAt])
+  @@index([authorId])
 }
