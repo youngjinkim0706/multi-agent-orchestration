@@ -12,3 +12,24 @@ describe('createCommentSchema', () => {
     expect(r.success).toBe(false)
   })
 })
+
+import { createTaskSchema, updateTaskSchema } from './validation'
+
+describe('createTaskSchema', () => {
+  it('유효한 제목과 설명을 통과시킨다', () => {
+    const r = createTaskSchema.safeParse({ title: '업무 제목', description: '상세 설명', assigneeId: null })
+    expect(r.success).toBe(true)
+  })
+
+  it('빈 제목을 거른다', () => {
+    const r = createTaskSchema.safeParse({ title: '', description: '', assigneeId: null })
+    expect(r.success).toBe(false)
+  })
+})
+
+describe('updateTaskSchema', () => {
+  it('제목과 설명 수정 입력을 통과시킨다', () => {
+    const r = updateTaskSchema.safeParse({ title: '수정 제목', description: '수정 설명', assigneeId: 'user_1' })
+    expect(r.success).toBe(true)
+  })
+})
