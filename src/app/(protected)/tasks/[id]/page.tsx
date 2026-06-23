@@ -1,7 +1,10 @@
 import { notFound } from 'next/navigation'
-import { createComment } from '@/features/tasks/actions'
+import { createComment, changeTaskStatus } from '@/features/tasks/actions'
 import { CommentForm } from '@/features/tasks/components/CommentForm'
 import { CommentList } from '@/features/tasks/components/CommentList'
+import { TaskStatusForm } from '@/features/tasks/components/TaskStatusForm'
+import { getCurrentUser } from '@/features/users/queries'
+import { canChangeTaskStatus } from '@/features/tasks/permissions'
 import { getTaskById } from '@/features/tasks/queries'
 
 export default async function TaskDetailPage({
@@ -10,9 +13,11 @@ export default async function TaskDetailPage({
   params: Promise<{ id: string }>
 }) {
   const { id } = await params
-  const task = await getTaskById(id)
+  const [task, user] = await Promise.all([getTaskById(id), getCurrentUser()])
 
   if (!task) notFound()
+
+  const canChange = user ? canChangeTaskStatus(task, user.id) : false
 
   return (
     <main className="mx-auto max-w-4xl space-y-6 p-8">
@@ -34,6 +39,9 @@ export default async function TaskDetailPage({
             <dd>{task.assignee ? task.assignee.name ?? task.assignee.email : '미지정'}</dd>
           </div>
         </dl>
+        {canChange ? (
+          <TaskStatusForm action={changeTaskStatus.bind(null, task.id)} defaultStatus={task.status} />
+        ) : null}
       </section>
 
       <section className="space-y-4">

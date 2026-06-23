@@ -26,3 +26,7 @@ export const updateTaskSchema = z.object({
   description: taskDescription,
   assigneeId: z.string().min(1).nullable().optional(),
 })
+
+export const changeTaskStatusSchema = z.object({
+  status: z.enum(['PENDING', 'IN_PROGRESS', 'DONE']),
+})
